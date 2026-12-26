@@ -1,6 +1,6 @@
 /* Navaar Studio service worker. Bump VERSION after each site update. */
-const VERSION = 'navaar-v2';
-const SHELL = ['./', 'index.html', 'editor.html', 'tools.html', 'cartoon.html', 'privacy.html',
+const VERSION = 'navaar-v4';
+const SHELL = ['./', 'index.html', 'editor.html', 'tools.html', 'cartoon.html', 'privacy.html', 'studio.html', 'auth.html', 'menu.js', '3d.css',
   'favicon.svg', 'manifest.json', 'pwa.js', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

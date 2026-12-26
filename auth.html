@@ -25,7 +25,8 @@ select option{color:#000}input:focus,select:focus{outline:2px solid var(--mint);
 .fg{background:none;border:0;color:var(--mint);font-size:.82rem;margin-top:.8rem;cursor:pointer;width:100%}
 #msg{min-height:1.2rem;font-size:.84rem;margin-top:.8rem;text-align:center;color:var(--muted)}#msg.e{color:var(--bad)}#msg.s{color:var(--ok)}
 .back{display:block;text-align:center;color:var(--muted);font-size:.8rem;margin-top:1rem;text-decoration:none}
-</style></head><body>
+</style><link rel="stylesheet" href="3d.css">
+</head><body>
 <div class="card" id="card">
 <a class="brand" href="index.html">Navaar Studio</a>
 <p class="sub">Urdu-first creative studio</p>
@@ -60,15 +61,23 @@ function setMode(m){mode=m;$("card").classList.toggle("signup",m==="up");$("t-in
 $("t-in").onclick=function(){setMode("in")};$("t-up").onclick=function(){setMode("up")};
 if(new URLSearchParams(location.search).get("mode")==="signup")setMode("up");
 $("show").onchange=function(){var t=this.checked?"text":"password";$("pass").type=t;$("pass2").type=t};
-sb.auth.getSession().then(function(r){if(r.data&&r.data.session)location.replace(NEXT)});
+var rec=/type=recovery|[?&]reset=1/.test(location.href);
+function newPass(){$("f").style.display="none";["google","facebook","terms"].forEach(function(i){var x=$(i);(i==="terms"?x.parentNode:x).style.display="none"});document.querySelector(".tabs").style.display=document.querySelector(".or").style.display="none";
+if($("np"))return;var d=document.createElement("div");d.innerHTML='<label for="np">New password</label><input id="np" type="password" autocomplete="new-password"><button class="btn pri" type="button" id="ns">Save new password</button><p id="nm" role="status"></p>';$("card").appendChild(d);
+$("ns").onclick=function(){var v=$("np").value;if(v.length<6){$("nm").textContent="Password must be at least 6 characters.";return}sb.auth.updateUser({password:v}).then(function(r){if(r.error)$("nm").textContent=r.error.message;else location.replace(NEXT)})}}
+if(rec)newPass();
+if(sb.auth.onAuthStateChange)sb.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY"){rec=true;newPass()}});
+sb.auth.getSession().then(function(r){if(!rec&&r.data&&r.data.session)location.replace(NEXT)});
 function oauth(p){if(!$("terms").checked)return msg("Please tick the Privacy Policy box first.","e");var base=location.href.split("?")[0].split("#")[0].replace(/[^\/]*$/,"");sb.auth.signInWithOAuth({provider:p,options:{redirectTo:base+NEXT}}).then(function(r){if(r.error)msg(r.error.message,"e")})}
 $("google").onclick=function(){oauth("google")};$("facebook").onclick=function(){oauth("facebook")};
-$("forgot").onclick=function(){var e=$("email").value.trim();if(!/^\S+@\S+\.\S+$/.test(e))return msg("Enter your email first.","e");sb.auth.resetPasswordForEmail(e,{redirectTo:location.href.split("?")[0]}).then(function(r){r.error?msg(r.error.message,"e"):msg("Reset link sent. Check your email.","s")})};
+$("forgot").onclick=function(){var e=$("email").value.trim();if(!/^\S+@\S+\.\S+$/.test(e))return msg("Enter your email first.","e");sb.auth.resetPasswordForEmail(e,{redirectTo:location.href.split(/[?#]/)[0]+"?reset=1"}).then(function(r){r.error?msg(r.error.message,"e"):msg("Reset link sent. Check your email.","s")})};
 $("f").addEventListener("submit",async function(ev){
 ev.preventDefault();var email=$("email").value.trim(),pass=$("pass").value;
 if(!$("terms").checked)return msg("Please tick the Privacy Policy box to continue.","e");
 if(!/^\S+@\S+\.\S+$/.test(email))return msg("Enter a valid email.","e");
 if(pass.length<6)return msg("Password must be at least 6 characters.","e");
+var fix=email.replace(/@(gamil|gmial|gmai|gmal|gnail)\.com$/i,"@gmail.com");
+if(fix!==email){$("email").value=fix;return msg("Email spelling was wrong. Corrected to "+fix+". Check it and tap again.","e")}
 var opts;
 if(mode==="up"){
 if($("name").value.trim().length<2)return msg("Enter your full name.","e");
@@ -81,7 +90,7 @@ var r=mode==="in"?await sb.auth.signInWithPassword({email:email,password:pass}):
 if(r.error)throw r.error;
 if(mode==="up"&&!(r.data&&r.data.session)){setMode("in");msg("Account created. Check your email to confirm, then sign in.","s")}
 else{msg("Welcome!","s");location.href=NEXT}
-}catch(e){msg(e.message||"Something went wrong.","e")}
+}catch(e){msg(/invalid login/i.test(e.message)?"Wrong email or password. New here? Tap Sign up, or use Forgot password.":e.message||"Something went wrong.","e")}
 b.disabled=false});
 })();
 </script></body></html>
