@@ -60,6 +60,7 @@ function setMode(m){mode=m;$("card").classList.toggle("signup",m==="up");$("t-in
 $("t-in").onclick=function(){setMode("in")};$("t-up").onclick=function(){setMode("up")};
 if(new URLSearchParams(location.search).get("mode")==="signup")setMode("up");
 $("show").onchange=function(){var t=this.checked?"text":"password";$("pass").type=t;$("pass2").type=t};
+var oe=new URLSearchParams(location.hash.slice(1)||location.search).get("error_description");if(oe)msg(oe,"e");
 var rec=/type=recovery|[?&]reset=1/.test(location.href);
 function newPass(){$("f").style.display="none";["google","facebook","terms"].forEach(function(i){var x=$(i);(i==="terms"?x.parentNode:x).style.display="none"});document.querySelector(".tabs").style.display=document.querySelector(".or").style.display="none";
 if($("np"))return;var d=document.createElement("div");d.innerHTML='<label for="np">New password</label><input id="np" type="password" autocomplete="new-password"><button class="btn pri" type="button" id="ns">Save new password</button><p id="nm" role="status"></p>';$("card").appendChild(d);
@@ -67,7 +68,7 @@ $("ns").onclick=function(){var v=$("np").value;if(v.length<6){$("nm").textConten
 if(rec)newPass();
 if(sb.auth.onAuthStateChange)sb.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY"){rec=true;newPass()}});
 sb.auth.getSession().then(function(r){if(!rec&&r.data&&r.data.session)location.replace(NEXT)});
-function oauth(p){if(!$("terms").checked)return msg("Please tick the Privacy Policy box first.","e");var base=location.href.split("?")[0].split("#")[0].replace(/[^\/]*$/,"");sb.auth.signInWithOAuth({provider:p,options:{redirectTo:base+NEXT,queryParams:p==="google"?{prompt:"select_account"}:{}}}).then(function(r){if(r.error)msg(r.error.message,"e")})}
+function oauth(p){if(!$("terms").checked)return msg("Please tick the Privacy Policy box first.","e");var base=location.href.split("?")[0].split("#")[0].replace(/[^\/]*$/,"");sb.auth.signInWithOAuth({provider:p,options:{redirectTo:base+"auth.html",queryParams:p==="google"?{prompt:"select_account"}:{}}}).then(function(r){if(r.error)msg(r.error.message,"e")})}
 $("google").onclick=function(){oauth("google")};$("facebook").onclick=function(){oauth("facebook")};
 $("forgot").onclick=function(){var e=$("email").value.trim();if(!/^\S+@\S+\.\S+$/.test(e))return msg("Enter your email first.","e");sb.auth.resetPasswordForEmail(e,{redirectTo:location.href.split(/[?#]/)[0]+"?reset=1"}).then(function(r){r.error?msg(r.error.message,"e"):msg("Reset link sent. Check your email.","s")})};
 $("f").addEventListener("submit",async function(ev){
@@ -85,7 +86,7 @@ if(pass!==$("pass2").value)return msg("Passwords do not match.","e");
 opts={data:{full_name:$("name").value.trim(),username:$("user").value.trim(),phone:$("phone").value.trim(),country:$("country").value,gender:$("gender").value,dob:$("dob").value,interest:$("use").value,newsletter:$("news").checked}}}
 var b=$("go");b.disabled=true;msg("Please wait…");
 try{
-var r=mode==="in"?await sb.auth.signInWithPassword({email:email,password:pass}):await sb.auth.signUp({email:email,password:pass,options:opts});
+var r=mode==="in"?await sb.auth.signInWithPassword({email:email,password:pass}):await sb.auth.signUp({email:email,password:pass,options:Object.assign({emailRedirectTo:location.href.split(/[?#]/)[0]},opts)});
 if(r.error)throw r.error;
 if(mode==="up"&&!(r.data&&r.data.session)){setMode("in");msg("Account created. Check your email to confirm, then sign in.","s")}
 else{msg("Welcome!","s");location.href=NEXT}

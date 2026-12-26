@@ -2,6 +2,7 @@
 (function () {
   var has = false;
   try { for (var i = 0; i < localStorage.length; i++) if (/^sb-.*-auth-token$/.test(localStorage.key(i))) has = true; } catch (e) {}
+  if (!has && /access_token=|[?&]code=/.test(location.href)) { location.replace("auth.html" + location.search + location.hash); return; }
   if (!has) { location.replace("index.html"); return; }
 
   var st = document.createElement("style");
