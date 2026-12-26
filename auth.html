@@ -68,7 +68,7 @@ $("ns").onclick=function(){var v=$("np").value;if(v.length<6){$("nm").textConten
 if(rec)newPass();
 if(sb.auth.onAuthStateChange)sb.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY"){rec=true;newPass()}});
 sb.auth.getSession().then(function(r){if(!rec&&r.data&&r.data.session)location.replace(NEXT)});
-function oauth(p){if(!$("terms").checked)return msg("Please tick the Privacy Policy box first.","e");var base=location.href.split("?")[0].split("#")[0].replace(/[^\/]*$/,"");sb.auth.signInWithOAuth({provider:p,options:{redirectTo:base+NEXT}}).then(function(r){if(r.error)msg(r.error.message,"e")})}
+function oauth(p){if(!$("terms").checked)return msg("Please tick the Privacy Policy box first.","e");var base=location.href.split("?")[0].split("#")[0].replace(/[^\/]*$/,"");sb.auth.signInWithOAuth({provider:p,options:{redirectTo:base+NEXT,queryParams:p==="google"?{prompt:"select_account"}:{}}}).then(function(r){if(r.error)msg(r.error.message,"e")})}
 $("google").onclick=function(){oauth("google")};$("facebook").onclick=function(){oauth("facebook")};
 $("forgot").onclick=function(){var e=$("email").value.trim();if(!/^\S+@\S+\.\S+$/.test(e))return msg("Enter your email first.","e");sb.auth.resetPasswordForEmail(e,{redirectTo:location.href.split(/[?#]/)[0]+"?reset=1"}).then(function(r){r.error?msg(r.error.message,"e"):msg("Reset link sent. Check your email.","s")})};
 $("f").addEventListener("submit",async function(ev){
