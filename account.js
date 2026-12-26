@@ -13,7 +13,7 @@
 
   var mb = document.getElementById("menu-button"), mnav = document.getElementById("mobile-nav");
   mnav.innerHTML =
-    '<a href="studio.html">Studio</a><a href="editor.html">Editor</a><a href="tools.html">Tools</a>' +
+    '<a href="studio.html">Studio</a><a href="templates.html">Poetry &amp; Song Videos</a><a href="editor.html">Editor</a><a href="tools.html">Tools</a>' +
     '<a href="#quick-poetry">Quick poetry</a><a href="#photo-lyrics">Photo + lyrics</a><a href="#templates">Templates</a>' +
     '<a href="#projects">Projects</a><a href="#feedback">Feedback</a>' +
     '<a href="#" id="signout-link" style="color:#ffaaa4;font-weight:700">Sign out</a>';
